@@ -1,18 +1,38 @@
 # FinFin
 
-Small Android assessment app for the Finnomena senior Android developer exercise.
+FinFin is a small Android app that lists Binance crypto symbols and shows symbol details with current pricing.
 
-The app uses Finnhub's free-tier crypto APIs to show Binance crypto symbols, basic symbol detail, cached data, and live/current prices.
+It uses Finnhub's free-tier crypto APIs for symbol data, recent candle prices, and live WebSocket trade updates.
 
 ## Features
 
-- First screen: top 20 Binance crypto symbols from `GET /crypto/symbol?exchange=binance`
-- Detail screen: symbol, display symbol, description, exchange, and current price
-- DataStore cache with a 1-day freshness window for symbol data
-- Initial price seed from `GET /crypto/candle`
-- Live price updates from Finnhub WebSocket trades
+- List screen with 20 liquid Binance crypto symbols
+- Detail screen with symbol, display symbol, description, exchange, and current price
+- DataStore cache with a 1-day freshness window for symbol metadata
+- Initial price seed from recent crypto candles
+- Live price updates from Finnhub WebSocket trades when trade events arrive
 - Shared socket stream via `shareIn(..., SharingStarted.WhileSubscribed(...))` so multiple screens can listen without opening duplicate sockets
 - Focused JVM tests for the symbol use case and list ViewModel
+
+## API Key
+
+This app requires a Finnhub API key.
+
+1. Create a free Finnhub account at [finnhub.io](https://finnhub.io/).
+2. Open the Finnhub dashboard and copy your API key.
+3. Add the key to the project's `local.properties` file:
+
+```properties
+FINNHUB_API_KEY=your_finnhub_api_key
+```
+
+`local.properties` is ignored by Git, so your API key stays local.
+
+## Finnhub APIs Used
+
+- Crypto symbols: `GET /crypto/symbol?exchange=binance`
+- Crypto candles: `GET /crypto/candle`
+- WebSocket trades: `wss://ws.finnhub.io`
 
 ## Structure
 
@@ -55,26 +75,9 @@ Shared app infrastructure stays in `core`; crypto-specific data/domain/presentat
 - Preferences DataStore
 - JUnit + kotlinx-coroutines-test
 
-## API Setup
-
-Add this value to `local.properties`:
-
-```properties
-FINNHUB_API_KEY=your_finnhub_api_key
-```
-
-`local.properties` is intentionally ignored by Git.
-
 ## Useful Commands
 
 ```bash
 ./gradlew :app:compileDebugKotlin
 ./gradlew :app:testDebugUnitTest
 ```
-
-## Assumptions
-
-- Crypto domain is used for the assessment.
-- Binance is used as the fixed exchange for the list/detail flow.
-- Min SDK is 28; compile/target SDK are 36.
-- API keys are local-only and not committed.
